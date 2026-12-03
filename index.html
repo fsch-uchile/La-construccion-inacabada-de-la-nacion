@@ -55,7 +55,8 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .chip[aria-pressed=true] b{color:inherit;opacity:.75}
 .mapgrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);border:4px solid var(--ink)}
 #map{min-height:560px;background:var(--card)}
-.leaflet-tile-pane{filter:light-dark(sepia(.35) saturate(.7) brightness(.97),none)}
+.leaflet-tile-pane{filter:grayscale(1) sepia(.28) contrast(.92) brightness(1.03)}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:grayscale(1) invert(.92) contrast(.9) brightness(.9)}}
 .leaflet-container{font:15px "Archivo Narrow",sans-serif}
 .pin{background:#1f3ff0;color:#fff;border:3px solid #ece7dc;display:grid;place-items:center;font:700 13px "Space Mono",monospace;box-shadow:0 2px 0 #111}
 .pin.on{background:#111;transform:scale(1.25)}
@@ -167,7 +168,7 @@ footer b{color:var(--ink)}
 
 <footer class="band" id="creditos"><div class="wrap">
   <div><b>Formación de la Sociedad Chilena, 2026</b><br>Carrera de Antropología, Facultad de Ciencias Sociales, Universidad de Chile.<br>Profesoras: Carla Pinochet Cobos y Constanza Tobar Tapia.</div>
-  <div>Obras publicadas con autorización de sus autores y autoras.<br>Licencia Creative Commons BY-NC 4.0.<br>Mapa: © OpenStreetMap · © CARTO</div>
+  <div>Obras publicadas con autorización de sus autores y autoras.<br>Licencia Creative Commons BY-NC 4.0.<br>Mapa: © colaboradores de OpenStreetMap</div>
 </div></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -181,11 +182,10 @@ const $=s=>document.querySelector(s);
 let OBRAS=[],filtro="todas",sel=null,q="";
 
 /* mapa */
-const dark=matchMedia("(prefers-color-scheme: dark)").matches;
 const map=L.map("map",{scrollWheelZoom:false}).setView([-33.45,-70.63],12);
-L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark?"dark_all":"light_all"}/{z}/{x}/{y}{r}.png`,{
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  subdomains:"abcd",maxZoom:19}).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  maxZoom:19}).addTo(map);
 const cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:40,
   iconCreateFunction:c=>L.divIcon({html:`<div class="cl" style="width:38px;height:38px">${c.getChildCount()}</div>`,className:"",iconSize:[38,38]})});
 map.addLayer(cluster);
