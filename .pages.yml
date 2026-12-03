@@ -1,0 +1,71 @@
+media:
+  input: media
+  output: media
+content:
+  - name: obras
+    label: Obras
+    type: file
+    path: obras.json
+    format: json
+    fields:
+      - name: obras
+        label: Obras
+        type: object
+        list: true
+        fields:
+          - name: numero
+            label: Número del hito
+            type: number
+            required: true
+          - name: id
+            label: Identificador
+            description: "Una palabra corta, en minúsculas y sin tildes ni espacios (ej.: estadio). Forma el enlace de la ficha y no debe repetirse."
+            type: string
+            required: true
+          - name: hito
+            label: Hito
+            type: string
+            required: true
+          - name: lat
+            label: Latitud
+            description: "En Google Maps: clic derecho sobre el lugar y copiar el primer número (ej.: -33.4646)."
+            type: number
+            required: true
+          - name: lng
+            label: Longitud
+            description: "El segundo número (ej.: -70.6106)."
+            type: number
+            required: true
+          - name: titulo
+            label: Título de la obra
+            type: string
+            required: true
+          - name: formato
+            label: Formato
+            type: select
+            required: true
+            options:
+              values: [video, podcast, fanzine]
+          - name: autoria
+            label: Autoría
+            type: string
+          - name: resumen
+            label: Resumen
+            type: text
+          - name: extension
+            label: Extensión
+            description: "Duración o número de páginas (ej.: 8 min, 12 páginas)."
+            type: string
+          - name: enlace
+            label: Enlace a la obra
+            description: "Enlace normal de YouTube, de Spotify o de un PDF en Google Drive."
+            type: string
+          - name: pdf
+            label: PDF del fanzine (alternativa a Google Drive)
+            type: file
+          - name: instagram
+            label: Enlace al carrusel en Instagram
+            type: string
+          - name: fuentes
+            label: Fuentes y créditos
+            type: text
