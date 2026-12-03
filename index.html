@@ -240,7 +240,7 @@ function drawGrid(){
 
 /* inserta la obra a partir de un enlace común */
 function embed(o){
-  const u=(o.enlace||"").trim();
+  const u=(o.enlace||o.pdf||"").trim();
   if(!u)return `<div class="embed"><div class="pending"><div><span class="mono">${esc(LBL[o.formato]||"Obra")}</span><br>La obra se publicará pronto</div></div></div>`;
   let m;
   if(m=u.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/))
