@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La construcción inacabada de la nación</title>
+<meta name="description" content="Productos creativos finales del curso Formación de la Sociedad Chilena, Antropología, Universidad de Chile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo+Narrow:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece7dc,#111111);--ink:light-dark(#111111,#ece7dc);--card:light-dark(#e2dccf,#1d1d1d);--blue:light-dark(#1f3ff0,#4d68ff);--mute:light-dark(#4e4a43,#b5afa3);--line:light-dark(#111111,#ece7dc)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(light-dark(#00000012,#ffffff0d) 1px,transparent 1.2px) 0 0/6px 6px;color:var(--ink);font:17px/1.5 "Archivo Narrow",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.02;text-wrap:balance;margin:0;text-transform:uppercase}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mono{font:400 12px/1.4 "Space Mono",monospace;letter-spacing:.18em;text-transform:uppercase}
+.rule{border:0;border-top:4px solid var(--line);margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+html{scroll-padding-top:110px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* cabecera */
+.top{position:sticky;top:0;z-index:1000}
+.strip{background:#1f3ff0;color:#ece7dc}
+.strip .wrap{display:flex;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.navbar{background:var(--bg);border-bottom:4px solid var(--line)}
+.navbar .wrap{display:flex;align-items:center;gap:20px;padding:8px max(5vw,16px);flex-wrap:wrap}
+.brand{font:400 16px "Archivo Black",sans-serif;text-transform:uppercase;text-decoration:none;display:flex;align-items:center;gap:12px}
+.brand i{flex:none;width:14px;height:14px;background:var(--blue);outline:2px solid var(--ink);outline-offset:3px}
+.navbar nav{display:flex;gap:20px;flex-wrap:wrap;margin-left:auto;font-weight:700}
+.navbar nav a{text-decoration:none;padding:10px 0}
+.navbar nav a:hover{color:var(--blue)}
+
+/* portada */
+.intro .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:end}
+.intro h1{font-size:clamp(34px,5.6vw,76px);margin-top:12px}
+.intro .lead{font-size:clamp(18px,1.8vw,22px);margin:16px 0 0;max-width:56ch}
+.intro hr{margin-top:22px;max-width:640px}
+.sq{position:relative;width:150px;height:150px;justify-self:end}
+.sq:before{content:"";position:absolute;inset:0 30px 30px 0;border:4px solid var(--ink)}
+.sq:after{content:"";position:absolute;inset:30px 0 0 30px;background:var(--blue)}
+@media(max-width:760px){.intro .wrap{grid-template-columns:1fr}.sq{display:none}}
+
+/* mapa */
+.mapzone{padding-top:8px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.chip{border:2px solid var(--ink);background:transparent;padding:10px 16px;min-height:44px;font-weight:700;display:flex;align-items:center;gap:10px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip b{font:700 12px "Space Mono",monospace;color:var(--blue)}
+.chip[aria-pressed=true] b{color:inherit;opacity:.75}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);border:4px solid var(--ink)}
+#map{min-height:560px;background:var(--card)}
+.leaflet-tile-pane{filter:light-dark(sepia(.35) saturate(.7) brightness(.97),none)}
+.leaflet-container{font:15px "Archivo Narrow",sans-serif}
+.pin{background:#1f3ff0;color:#fff;border:3px solid #ece7dc;display:grid;place-items:center;font:700 13px "Space Mono",monospace;box-shadow:0 2px 0 #111}
+.pin.on{background:#111;transform:scale(1.25)}
+.cl{background:#111;color:#ece7dc;border:3px solid #1f3ff0;display:grid;place-items:center;font:700 14px "Space Mono",monospace}
+.side{padding:28px;border-left:4px solid var(--ink);background:#111;color:#ece7dc;display:flex;flex-direction:column;gap:12px}
+.side .num{font:400 44px/1 "Archivo Black",sans-serif;color:#4d68ff}
+.side h2{font-size:28px}
+.side .hito{font-weight:700;font-size:19px}
+.side p{margin:0;opacity:.85}
+.fmt{color:#4d68ff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;background:#1f3ff0;color:#fff;text-decoration:none;font-weight:700;width:max-content;margin-top:6px}
+.btn:hover{background:#ece7dc;color:#111}
+.note{color:var(--mute);margin-top:10px}
+@media(max-width:860px){.mapgrid{grid-template-columns:1fr}.side{border-left:0;border-top:4px solid var(--ink)}#map{min-height:420px}}
+
+/* ficha */
+#ficha{background:var(--card);border-block:4px solid var(--ink)}
+#ficha[hidden]{display:none}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:44px}
+.fgrid h2{font-size:clamp(30px,4vw,48px);margin-top:10px}
+.dash{display:block;width:64px;height:4px;background:var(--blue);margin:18px 0}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:18px 0;font-size:16px;border-top:2px solid var(--ink);padding-top:14px}
+.meta dt{font:700 12px/1.9 "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}.meta dd{margin:0}
+.embed{border:4px solid #111;background:#111}
+.embed iframe{display:block;width:100%;border:0}
+.embed .r169{aspect-ratio:16/9;height:auto}
+.embed .rpdf{aspect-ratio:3/4;max-height:80vh;height:auto}
+.pending{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;color:#ece7dc;padding:24px;background:repeating-linear-gradient(90deg,#1a1a1a 0 2px,#111 2px 9px)}
+.pager{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-weight:700}
+@media(max-width:860px){.fgrid{grid-template-columns:1fr;gap:22px}}
+
+/* obras */
+.head2{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.head2 h2{font-size:clamp(30px,4vw,48px)}
+#obras hr{margin:16px 0 22px}
+.search{width:100%;max-width:420px;min-height:46px;padding:10px 14px;font:16px "Archivo Narrow",sans-serif;border:2px solid var(--ink);background:transparent;color:inherit;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);text-decoration:none;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;padding:20px 20px 22px;border:2px solid transparent}
+.card:hover{border-color:var(--ink)}
+.card.video{background:var(--ink);color:var(--bg)}
+.card .n{font:700 22px "Space Mono",monospace;color:var(--blue);grid-row:span 3}
+.card.video .n{color:#4d68ff}
+.card h3{font-size:19px;line-height:1.1}
+.card .h{font-weight:700}
+.card .k{opacity:.75;font-size:15px}
+.empty{color:var(--mute)}
+
+/* recorrido */
+#curso{background:#111;color:#ece7dc}
+#curso h2{font-size:clamp(30px,4vw,48px)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:34px;border-top:3px solid #1f3ff0}
+.flow div{padding-top:30px;position:relative}
+.flow div:before{content:"";position:absolute;top:-16px;left:0;width:28px;height:28px;background:#ece7dc}
+.flow h3{font-size:22px;margin-bottom:8px}
+.flow p{margin:0;opacity:.85}
+@media(max-width:760px){.flow{grid-template-columns:1fr}}
+
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;color:var(--mute);border-top:4px solid var(--line);padding-top:22px}
+footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="strip"><div class="wrap mono"><span>Formación de la Sociedad Chilena · 2026</span><span>Antropología · Universidad de Chile</span></div></div>
+  <div class="navbar"><div class="wrap">
+    <a class="brand" href="#inicio"><i></i>La construcción inacabada de la nación</a>
+    <nav><a href="#mapa">Mapa</a><a href="#obras">Obras</a><a href="#curso">Recorrido</a><a href="#creditos">Créditos</a></nav>
+  </div></div>
+</header>
+
+<section class="band intro" id="inicio"><div class="wrap">
+  <div>
+    <span class="mono" style="color:var(--blue)">Productos creativos finales</span>
+    <h1>La construcción inacabada de la nación</h1>
+    <hr class="rule">
+    <p class="lead">Una cartografía de la historia polémica y conflictiva de la sociedad chilena, leída desde los hitos de Santiago. Cápsulas audiovisuales, fanzines y podcasts realizados por estudiantes de Antropología de la Universidad de Chile.</p>
+  </div>
+  <div class="sq" aria-hidden="true"></div>
+</div></section>
+
+<section class="band mapzone" id="mapa"><div class="wrap">
+  <div class="filters" id="filters" role="group" aria-label="Filtrar por formato"></div>
+  <div class="mapgrid">
+    <div id="map" role="region" aria-label="Mapa de Santiago con los hitos trabajados"></div>
+    <aside class="side" id="side" aria-live="polite"><p>Cargando obras…</p></aside>
+  </div>
+  <p class="note mono">Selecciona un hito en el mapa · acerca el mapa para separar los hitos agrupados</p>
+</div></section>
+
+<section class="band" id="ficha" hidden><div class="wrap" id="fichaBody"></div></section>
+
+<section class="band" id="obras"><div class="wrap">
+  <div class="head2"><h2>Todas las obras</h2><span class="mono" id="count"></span></div>
+  <hr class="rule">
+  <input class="search" id="q" type="search" placeholder="Buscar por título, hito o autoría" aria-label="Buscar obras">
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band" id="curso"><div class="wrap">
+  <span class="mono" style="color:#4d68ff">De Instagram a la obra</span>
+  <h2 style="margin-top:10px">Cómo se recorre este archivo</h2>
+  <div class="flow">
+    <div><h3>Instagram</h3><p>Cada obra se presenta con un carrusel. La última lámina lleva un código QR y la indicación «obra completa en el enlace de la bio».</p></div>
+    <div><h3>Ficha en la web</h3><p>El QR y el enlace de la historia llevan a la ficha propia de cada obra, que también se puede compartir.</p></div>
+    <div><h3>Obra completa</h3><p>El video se reproduce desde YouTube, el podcast desde Spotify y el fanzine desde un PDF, sin salir de la ficha.</p></div>
+  </div>
+</div></section>
+
+<footer class="band" id="creditos"><div class="wrap">
+  <div><b>Formación de la Sociedad Chilena, 2026</b><br>Carrera de Antropología, Facultad de Ciencias Sociales, Universidad de Chile.<br>Profesoras: Carla Pinochet Cobos y Constanza Tobar Tapia.</div>
+  <div>Obras publicadas con autorización de sus autores y autoras.<br>Licencia Creative Commons BY-NC 4.0.<br>Mapa: © OpenStreetMap · © CARTO</div>
+</div></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+{
+const LBL={video:"Cápsula audiovisual",podcast:"Podcast",fanzine:"Fanzine"};
+const pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let OBRAS=[],filtro="todas",sel=null,q="";
+
+/* mapa */
+const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+const map=L.map("map",{scrollWheelZoom:false}).setView([-33.45,-70.63],12);
+L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark?"dark_all":"light_all"}/{z}/{x}/{y}{r}.png`,{
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  subdomains:"abcd",maxZoom:19}).addTo(map);
+const cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:40,
+  iconCreateFunction:c=>L.divIcon({html:`<div class="cl" style="width:38px;height:38px">${c.getChildCount()}</div>`,className:"",iconSize:[38,38]})});
+map.addLayer(cluster);
+const markers={};
+
+function icon(o){const on=sel===o.id;return L.divIcon({className:"",iconSize:[32,32],
+  html:`<div class="pin${on?" on":""}" style="width:32px;height:32px" title="${esc(o.hito)}">${pad(o.numero)}</div>`})}
+
+function drawMap(){
+  cluster.clearLayers();
+  for(const o of visibles()){
+    if(typeof o.lat!=="number"||typeof o.lng!=="number")continue;
+    const m=L.marker([o.lat,o.lng],{icon:icon(o),title:o.hito,keyboard:true});
+    m.on("click",()=>pick(o.id));
+    markers[o.id]=m;cluster.addLayer(m);
+  }
+}
+function visibles(){
+  const t=q.trim().toLowerCase();
+  return OBRAS.filter(o=>(filtro==="todas"||o.formato===filtro)&&(!t||[o.titulo,o.hito,o.autoria].join(" ").toLowerCase().includes(t)));
+}
+
+function pick(id,fly){
+  sel=id;const o=OBRAS.find(x=>x.id===id);if(!o)return;
+  $("#side").innerHTML=`<span class="num">${pad(o.numero)}</span>
+   <div class="hito">${esc(o.hito)}</div>
+   <h2>${esc(o.titulo)}</h2>
+   <span class="fmt mono">${esc(LBL[o.formato]||o.formato)}${o.extension?" · "+esc(o.extension):""}</span>
+   <p>${esc(o.resumen)}</p>
+   <p class="mono" style="opacity:.6">${esc(o.autoria)}</p>
+   <a class="btn" href="#obra-${esc(o.id)}">Ver obra completa</a>`;
+  drawMap();
+  if(fly&&markers[id])cluster.zoomToShowLayer(markers[id]);
+}
+
+function drawFilters(){
+  const opts=[["todas","Todas"],["video","Cápsulas"],["fanzine","Fanzines"],["podcast","Podcasts"]];
+  $("#filters").innerHTML=opts.map(([k,l])=>{
+    const c=k==="todas"?OBRAS.length:OBRAS.filter(o=>o.formato===k).length;
+    return `<button class="chip" aria-pressed="${filtro===k}" data-k="${k}">${l} <b>${pad(c)}</b></button>`}).join("");
+}
+$("#filters").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filtro=b.dataset.k;render()});
+$("#q").addEventListener("input",e=>{q=e.target.value;drawGrid();drawMap()});
+
+function drawGrid(){
+  const list=visibles();
+  $("#count").textContent=`${pad(list.length)} de ${pad(OBRAS.length)} obras`;
+  $("#grid").innerHTML=list.length?list.map(o=>`<a class="card ${esc(o.formato)}" href="#obra-${esc(o.id)}">
+    <span class="n">${pad(o.numero)}</span><h3>${esc(o.titulo)}</h3><span class="h">${esc(o.hito)}</span><span class="k">${esc(LBL[o.formato]||o.formato)} · ${esc(o.autoria)}</span></a>`).join("")
+    :`<p class="empty">No hay obras que coincidan con la búsqueda.</p>`;
+}
+
+/* inserta la obra a partir de un enlace común */
+function embed(o){
+  const u=(o.enlace||"").trim();
+  if(!u)return `<div class="embed"><div class="pending"><div><span class="mono">${esc(LBL[o.formato]||"Obra")}</span><br>La obra se publicará pronto</div></div></div>`;
+  let m;
+  if(m=u.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/))
+    return `<div class="embed"><iframe class="r169" src="https://www.youtube-nocookie.com/embed/${m[1]}" title="${esc(o.titulo)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
+  if(m=u.match(/open\.spotify\.com\/(episode|show)\/([A-Za-z0-9]+)/))
+    return `<div class="embed"><iframe style="height:232px" src="https://open.spotify.com/embed/${m[1]}/${m[2]}" title="${esc(o.titulo)}" allow="encrypted-media" loading="lazy"></iframe></div>`;
+  if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))
+    return `<div class="embed"><iframe class="rpdf" src="https://drive.google.com/file/d/${m[1]}/preview" title="${esc(o.titulo)}" allow="fullscreen" loading="lazy"></iframe></div>`;
+  if(/\.pdf($|\?)/i.test(u))
+    return `<div class="embed"><iframe class="rpdf" src="${esc(u)}" title="${esc(o.titulo)}" loading="lazy"></iframe></div>`;
+  return `<div class="embed"><div class="pending"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Abrir la obra</a></div></div>`;
+}
+
+function showFicha(){
+  const m=location.hash.match(/^#obra-([\w-]+)$/);const box=$("#ficha");
+  const o=m&&OBRAS.find(x=>x.id===m[1]);
+  if(!o){box.hidden=true;return}
+  box.hidden=false;
+  const i=OBRAS.indexOf(o),prev=OBRAS[(i+OBRAS.length-1)%OBRAS.length],next=OBRAS[(i+1)%OBRAS.length];
+  $("#fichaBody").innerHTML=`<div class="fgrid">
+   <div>${embed(o)}</div>
+   <div><span class="mono" style="color:var(--blue)">Hito ${pad(o.numero)} · ${esc(LBL[o.formato]||o.formato)}</span>
+    <h2>${esc(o.titulo)}</h2><span class="dash"></span><p>${esc(o.resumen)}</p>
+    <dl class="meta"><dt>Hito</dt><dd>${esc(o.hito)}</dd><dt>Autoría</dt><dd>${esc(o.autoria)}</dd>${o.extension?`<dt>Extensión</dt><dd>${esc(o.extension)}</dd>`:""}<dt>Licencia</dt><dd>CC BY-NC 4.0</dd>${o.fuentes?`<dt>Fuentes</dt><dd>${esc(o.fuentes)}</dd>`:""}${o.instagram?`<dt>Instagram</dt><dd><a href="${esc(o.instagram)}" target="_blank" rel="noopener">Ver carrusel</a></dd>`:""}</dl>
+    <p class="pager"><a href="#obra-${esc(prev.id)}">← ${esc(prev.hito)}</a><a href="#obra-${esc(next.id)}">${esc(next.hito)} →</a><a href="#mapa">Volver al mapa</a></p>
+   </div></div>`;
+  document.title=`${o.titulo} · La construcción inacabada de la nación`;
+  if(sel!==o.id)pick(o.id,true);
+  box.scrollIntoView({block:"start"});
+}
+
+function render(){drawFilters();drawMap();drawGrid()}
+
+fetch("obras.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+  OBRAS=(d.obras||[]).filter(o=>o&&o.id).sort((a,b)=>(a.numero||0)-(b.numero||0));
+  render();
+  if(OBRAS.length){
+    const b=L.latLngBounds(OBRAS.filter(o=>typeof o.lat==="number").map(o=>[o.lat,o.lng]));
+    if(b.isValid())map.fitBounds(b,{padding:[30,30]});
+    pick(OBRAS[0].id);
+  }else $("#side").innerHTML="<p>Aún no hay obras publicadas.</p>";
+  addEventListener("hashchange",showFicha);showFicha();
+}).catch(()=>{$("#side").innerHTML="<p>No se pudieron cargar las obras.</p>"});
+}
+</script>
+</body>
+</html>
