@@ -13,7 +13,8 @@
       "extension": "",
       "enlace": "https://youtu.be/ZjfFR__cFj0",
       "instagram": "",
-      "fuentes": "Góngora, M. (1981). Ensayo histórico sobre la noción de Estado en Chile en los siglos XIX y XX. Jocelyn-Holt, A. (2014). El peso de la noche. Salazar, G. (1989). Labradores, peones y proletarios. Memoria Chilena: «Cementerio General» y «Los cementerios en el siglo XIX». Música: Inti-Illimani, «Charagua» (1971); Víctor Jara, «La partida» (1971). Archivo: discurso final de Salvador Allende (1973). Entrevistas realizadas con consentimiento informado."
+      "fuentes": "Góngora, M. (1981). Ensayo histórico sobre la noción de Estado en Chile en los siglos XIX y XX. Jocelyn-Holt, A. (2014). El peso de la noche. Salazar, G. (1989). Labradores, peones y proletarios. Memoria Chilena: «Cementerio General» y «Los cementerios en el siglo XIX». Música: Inti-Illimani, «Charagua» (1971); Víctor Jara, «La partida» (1971). Archivo: discurso final de Salvador Allende (1973). Entrevistas realizadas con consentimiento informado.",
+      "pdf": ""
     },
     {
       "id": "estacion-central",
@@ -28,7 +29,24 @@
       "extension": "6 min",
       "enlace": "https://youtu.be/aDDGbVAiQQY",
       "instagram": "",
-      "fuentes": "Dümmer Scheel, S. (2012). Sin tropicalismos ni exageraciones. Gallardo, V., Martínez, J. L. y Martínez, N. (2002). Indios y rotos. Larraín, J. (2001). Identidad chilena. Memoria Chilena: «El Barrio Estación Central (1857- )». Sottorff Neculhueque, C. (2018). El Complejo de la Estación Central de Ferrocarriles. Soto Clere, C. (2021). Inmigración haitiana en Chile."
+      "fuentes": "Dümmer Scheel, S. (2012). Sin tropicalismos ni exageraciones. Gallardo, V., Martínez, J. L. y Martínez, N. (2002). Indios y rotos. Larraín, J. (2001). Identidad chilena. Memoria Chilena: «El Barrio Estación Central (1857- )». Sottorff Neculhueque, C. (2018). El Complejo de la Estación Central de Ferrocarriles. Soto Clere, C. (2021). Inmigración haitiana en Chile.",
+      "pdf": ""
+    },
+    {
+      "id": "cerro-blanco",
+      "numero": 3,
+      "hito": "Cerro Blanco",
+      "lat": -33.4158,
+      "lng": -70.6402,
+      "titulo": "Apu Huechuraba. Cerro Blanco",
+      "formato": "fanzine",
+      "autoria": "Florencia Arias, Pablo Claro, Rodrigo Manzano, Ignacio Salazar, Amanda Valenzuela",
+      "resumen": "Fanzine digital sobre el cerro Blanco (Apu Huechuraba), en Recoleta: un recorrido por sus capas de historia, desde las piedras tacitas y la ocupación prehispánica hasta la presencia dominica y la ciudad republicana, para luego pensar su lugar en la urbe actual, su patrimonialización y la tensión entre «cerro de indios» y «cerro de chilenos».",
+      "extension": "15 páginas",
+      "enlace": "",
+      "pdf": "media/cerro-blanco.pdf",
+      "instagram": "",
+      "fuentes": "Antileo, E. (2014). Lecturas en torno a la migración mapuche. Bengoa, J. (2018). Historia de los antiguos mapuches del sur. Salazar, G. (1989). Labradores, peones y proletarios. Massone, C. y Medina, A. (1976). Cerro Blanco: antropología de un asentamiento humano (tesis, U. de Chile). Martínez, G. (1983). Los dioses de los cerros en los Andes. Fotografías: Ignacio Salazar."
     }
   ]
 }
