@@ -85,6 +85,24 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .embed .r169{aspect-ratio:16/9;height:auto}
 .embed .rpdf{aspect-ratio:3/4;max-height:80vh;height:auto}
 .pending{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;color:#ece7dc;padding:24px;background:repeating-linear-gradient(90deg,#1a1a1a 0 2px,#111 2px 9px)}
+.fgrid.wide{grid-template-columns:1fr;gap:28px}
+.fgrid.wide .ftext{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 44px;align-items:start}
+.fgrid.wide .ftext>*{grid-column:1}
+.fgrid.wide .ftext>.meta{grid-column:2;grid-row:1 / span 5;margin-top:0}
+@media(max-width:860px){.fgrid.wide .ftext{display:block}}
+.zine{background:#111;border:4px solid #111;padding:22px 12px 12px;position:relative}
+.zine.fs{display:flex;flex-direction:column;justify-content:center;padding:20px}
+.flip{margin:0 auto}
+.flip .stf__item{background:#ece7dc}
+.flip img{display:block;width:100%;height:100%;object-fit:contain}
+.zbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding-top:14px;color:#ece7dc}
+.zbar button,.zbar a{min-height:44px;min-width:44px;padding:8px 14px;border:2px solid #ece7dc;background:transparent;color:#ece7dc;font:700 14px "Space Mono",monospace;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.zbar button:hover,.zbar a:hover{background:#1f3ff0;border-color:#1f3ff0}
+.zbar button:disabled{opacity:.35;cursor:default;background:transparent;border-color:#ece7dc}
+.zcount{font:700 14px "Space Mono",monospace;min-width:84px;text-align:center}
+.zload{color:#ece7dc;text-align:center;padding:80px 20px;font:700 13px "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.zload b{display:block;width:min(260px,70%);height:4px;background:#333;margin:16px auto 0}
+.zload b i{display:block;height:100%;width:0;background:#1f3ff0;transition:width .2s}
 .pager{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-weight:700}
 @media(max-width:860px){.fgrid{grid-template-columns:1fr;gap:22px}}
 
@@ -154,6 +172,8 @@ footer b{color:var(--ink)}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 <script>
 {
 const LBL={video:"Cápsula audiovisual",podcast:"Podcast",fanzine:"Fanzine"};
@@ -231,9 +251,62 @@ function embed(o){
   if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))
     return `<div class="embed"><iframe class="rpdf" src="https://drive.google.com/file/d/${m[1]}/preview" title="${esc(o.titulo)}" allow="fullscreen" loading="lazy"></iframe></div>`;
   if(/\.pdf($|\?)/i.test(u))
-    return `<div class="embed"><iframe class="rpdf" src="${esc(u)}" title="${esc(o.titulo)}" loading="lazy"></iframe></div>`;
+    return `<div class="zine" id="zine" data-src="${esc(pdfUrl(u))}"><div class="zload">Cargando fanzine<b><i id="zbarra"></i></b></div></div>`;
   return `<div class="embed"><div class="pending"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Abrir la obra</a></div></div>`;
 }
+
+function pdfUrl(u){return /^https?:/i.test(u)?u:u.replace(/^\/+/,"")}
+function esVisor(o){const u=(o.enlace||o.pdf||"").trim();return !!u&&!/drive\.google\.com|youtu|spotify/.test(u)&&/\.pdf($|\?)/i.test(u)}
+
+/* visor de fanzines */
+let flip=null,visorId=0;
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+async function abrirVisor(box){
+  const id=++visorId;
+  if(flip){try{flip.destroy()}catch(_){}flip=null}
+  const src=box.dataset.src;
+  if(!window.pdfjsLib||!window.St){box.innerHTML=`<div class="zload"><a class="btn" href="${esc(src)}" target="_blank" rel="noopener">Abrir el fanzine (PDF)</a></div>`;return}
+  try{
+    const pdf=await pdfjsLib.getDocument(src).promise;
+    const n=pdf.numPages,imgs=[];let ratio=1.414;
+    const ancho=Math.min(1400,Math.round(720*Math.min(2,window.devicePixelRatio||1)));
+    for(let i=1;i<=n;i++){
+      if(id!==visorId)return;
+      const pg=await pdf.getPage(i),v1=pg.getViewport({scale:1});
+      if(i===1)ratio=v1.height/v1.width;
+      const vp=pg.getViewport({scale:ancho/v1.width}),c=document.createElement("canvas");
+      c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+      await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+      imgs.push(c.toDataURL("image/jpeg",.86));
+      const b=document.getElementById("zbarra");if(b)b.style.width=Math.round(i/n*100)+"%";
+    }
+    if(id!==visorId)return;
+    box.innerHTML=`<div class="flip" id="flip"></div>
+      <div class="zbar"><button type="button" id="zprev" aria-label="Página anterior">←</button>
+      <span class="zcount" id="zcount" aria-live="polite"></span>
+      <button type="button" id="znext" aria-label="Página siguiente">→</button>
+      <button type="button" id="zfs">Pantalla completa</button>
+      <a href="${esc(src)}" target="_blank" rel="noopener">PDF</a></div>`;
+    const vert=box.clientWidth<700,w=Math.round(Math.min(520,vert?box.clientWidth-24:(box.clientWidth-24)/2,Math.max(260,(innerHeight-230)/ratio))),h=Math.round(w*ratio);
+    flip=new St.PageFlip(document.getElementById("flip"),{width:w,height:h,size:"stretch",minWidth:240,maxWidth:w,minHeight:Math.round(240*ratio),maxHeight:Math.max(h,Math.round(240*ratio)),showCover:true,usePortrait:true,mobileScrollSupport:true,maxShadowOpacity:.4,flippingTime:700});
+    flip.loadFromImages(imgs);
+    const cnt=()=>{const p=flip.getCurrentPageIndex()+1;document.getElementById("zcount").textContent=`${p} / ${n}`;
+      document.getElementById("zprev").disabled=p<=1;document.getElementById("znext").disabled=p>=n};
+    flip.on("flip",cnt);flip.on("changeOrientation",cnt);cnt();
+    document.getElementById("zprev").onclick=()=>flip.flipPrev();
+    document.getElementById("znext").onclick=()=>flip.flipNext();
+    document.getElementById("zfs").onclick=()=>{
+      if(document.fullscreenElement)document.exitFullscreen();
+      else if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});
+    };
+    box.onkeydown=e=>{if(e.key==="ArrowLeft")flip.flipPrev();if(e.key==="ArrowRight")flip.flipNext()};
+    box.tabIndex=0;
+  }catch(err){
+    box.innerHTML=`<div class="zload">No se pudo abrir el visor<br><br><a class="btn" href="${esc(src)}" target="_blank" rel="noopener">Abrir el fanzine (PDF)</a></div>`;
+  }
+}
+document.addEventListener("fullscreenchange",()=>{const z=document.getElementById("zine");if(z)z.classList.toggle("fs",document.fullscreenElement===z);if(flip)setTimeout(()=>flip.update&&flip.update(),150)});
+document.addEventListener("keydown",e=>{if(!flip||!document.getElementById("zine")||/input|textarea/i.test(e.target.tagName))return;if(e.key==="ArrowLeft")flip.flipPrev();if(e.key==="ArrowRight")flip.flipNext()});
 
 function showFicha(){
   const m=location.hash.match(/^#obra-([\w-]+)$/);const box=$("#ficha");
@@ -241,9 +314,10 @@ function showFicha(){
   if(!o){box.hidden=true;return}
   box.hidden=false;
   const i=OBRAS.indexOf(o),prev=OBRAS[(i+OBRAS.length-1)%OBRAS.length],next=OBRAS[(i+1)%OBRAS.length];
-  $("#fichaBody").innerHTML=`<div class="fgrid">
+  const ancho=esVisor(o);
+  $("#fichaBody").innerHTML=`<div class="fgrid${ancho?" wide":""}">
    <div>${embed(o)}</div>
-   <div><span class="mono" style="color:var(--blue)">Hito ${pad(o.numero)} · ${esc(LBL[o.formato]||o.formato)}</span>
+   <div class="ftext"><span class="mono" style="color:var(--blue)">Hito ${pad(o.numero)} · ${esc(LBL[o.formato]||o.formato)}</span>
     <h2>${esc(o.titulo)}</h2><span class="dash"></span><p>${esc(o.resumen)}</p>
     <dl class="meta"><dt>Hito</dt><dd>${esc(o.hito)}</dd><dt>Autoría</dt><dd>${esc(o.autoria)}</dd>${o.extension?`<dt>Extensión</dt><dd>${esc(o.extension)}</dd>`:""}<dt>Licencia</dt><dd>CC BY-NC 4.0</dd>${o.fuentes?`<dt>Fuentes</dt><dd>${esc(o.fuentes)}</dd>`:""}${o.instagram?`<dt>Instagram</dt><dd><a href="${esc(o.instagram)}" target="_blank" rel="noopener">Ver carrusel</a></dd>`:""}</dl>
     <p class="pager"><a href="#obra-${esc(prev.id)}">← ${esc(prev.hito)}</a><a href="#obra-${esc(next.id)}">${esc(next.hito)} →</a><a href="#mapa">Volver al mapa</a></p>
@@ -251,6 +325,8 @@ function showFicha(){
   document.title=`${o.titulo} · La construcción inacabada de la nación`;
   if(sel!==o.id)pick(o.id,true);
   box.scrollIntoView({block:"start"});
+  if(flip&&!ancho){try{flip.destroy()}catch(_){}flip=null}
+  const z=document.getElementById("zine");if(z)abrirVisor(z);
 }
 
 function render(){drawFilters();drawMap();drawGrid()}
