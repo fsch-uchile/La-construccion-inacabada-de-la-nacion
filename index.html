@@ -91,7 +91,7 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .fgrid.wide .ftext>.meta{grid-column:2;grid-row:1 / span 5;margin-top:0}
 @media(max-width:860px){.fgrid.wide .ftext{display:block}}
 .zine{background:#111;border:4px solid #111;padding:22px 12px 12px;position:relative}
-.zine.fs{display:flex;flex-direction:column;justify-content:center;padding:20px}
+.zine.fs{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;border:0;width:100vw;height:100vh}
 .flip{margin:0 auto}
 .flip .stf__item{background:#ece7dc}
 .flip img{display:block;width:100%;height:100%;object-fit:contain}
@@ -259,17 +259,45 @@ function pdfUrl(u){return /^https?:/i.test(u)?u:u.replace(/^\/+/,"")}
 function esVisor(o){const u=(o.enlace||o.pdf||"").trim();return !!u&&!/drive\.google\.com|youtu|spotify/.test(u)&&/\.pdf($|\?)/i.test(u)}
 
 /* visor de fanzines */
-let flip=null,visorId=0;
+let flip=null,visorId=0,zine=null;
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function montar(box,inicio){
+  const {imgs,ratio,n,src}=zine;
+  if(flip){try{flip.destroy()}catch(_){}flip=null}
+  const fs=document.fullscreenElement===box;
+  box.innerHTML=`<div class="flip" id="flip"></div>
+    <div class="zbar"><button type="button" id="zprev" aria-label="Página anterior">←</button>
+    <span class="zcount" id="zcount" aria-live="polite"></span>
+    <button type="button" id="znext" aria-label="Página siguiente">→</button>
+    <button type="button" id="zfs">${fs?"Salir de pantalla completa":"Pantalla completa"}</button>
+    <a href="${esc(src)}" target="_blank" rel="noopener">PDF</a></div>`;
+  const anchoDisp=(fs?innerWidth:box.clientWidth)-40;
+  const altoDisp=fs?innerHeight-130:Math.max(260*ratio,innerHeight-230);
+  const vert=anchoDisp<680;
+  const w=Math.round(Math.max(200,Math.min(fs?2000:520,vert?anchoDisp:anchoDisp/2,altoDisp/ratio))),h=Math.round(w*ratio);
+  flip=new St.PageFlip(document.getElementById("flip"),{width:w,height:h,size:"fixed",showCover:true,usePortrait:true,mobileScrollSupport:true,maxShadowOpacity:.4,flippingTime:700,startPage:Math.min(inicio||0,n-1)});
+  flip.loadFromImages(imgs);
+  const cnt=()=>{const p=flip.getCurrentPageIndex()+1;document.getElementById("zcount").textContent=`${p} / ${n}`;
+    document.getElementById("zprev").disabled=p<=1;document.getElementById("znext").disabled=p>=n};
+  flip.on("flip",cnt);flip.on("changeOrientation",cnt);cnt();
+  document.getElementById("zprev").onclick=()=>flip.flipPrev();
+  document.getElementById("znext").onclick=()=>flip.flipNext();
+  document.getElementById("zfs").onclick=()=>{
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});
+    else if(box.webkitRequestFullscreen)box.webkitRequestFullscreen();
+  };
+  box.tabIndex=0;
+}
 async function abrirVisor(box){
-  const id=++visorId;
+  const id=++visorId;zine=null;
   if(flip){try{flip.destroy()}catch(_){}flip=null}
   const src=box.dataset.src;
   if(!window.pdfjsLib||!window.St){box.innerHTML=`<div class="zload"><a class="btn" href="${esc(src)}" target="_blank" rel="noopener">Abrir el fanzine (PDF)</a></div>`;return}
   try{
     const pdf=await pdfjsLib.getDocument(src).promise;
     const n=pdf.numPages,imgs=[];let ratio=1.414;
-    const ancho=Math.min(1400,Math.round(720*Math.min(2,window.devicePixelRatio||1)));
+    const ancho=Math.min(1600,Math.round(900*Math.min(2,window.devicePixelRatio||1)));
     for(let i=1;i<=n;i++){
       if(id!==visorId)return;
       const pg=await pdf.getPage(i),v1=pg.getViewport({scale:1});
@@ -281,31 +309,19 @@ async function abrirVisor(box){
       const b=document.getElementById("zbarra");if(b)b.style.width=Math.round(i/n*100)+"%";
     }
     if(id!==visorId)return;
-    box.innerHTML=`<div class="flip" id="flip"></div>
-      <div class="zbar"><button type="button" id="zprev" aria-label="Página anterior">←</button>
-      <span class="zcount" id="zcount" aria-live="polite"></span>
-      <button type="button" id="znext" aria-label="Página siguiente">→</button>
-      <button type="button" id="zfs">Pantalla completa</button>
-      <a href="${esc(src)}" target="_blank" rel="noopener">PDF</a></div>`;
-    const vert=box.clientWidth<700,w=Math.round(Math.min(520,vert?box.clientWidth-24:(box.clientWidth-24)/2,Math.max(260,(innerHeight-230)/ratio))),h=Math.round(w*ratio);
-    flip=new St.PageFlip(document.getElementById("flip"),{width:w,height:h,size:"stretch",minWidth:240,maxWidth:w,minHeight:Math.round(240*ratio),maxHeight:Math.max(h,Math.round(240*ratio)),showCover:true,usePortrait:true,mobileScrollSupport:true,maxShadowOpacity:.4,flippingTime:700});
-    flip.loadFromImages(imgs);
-    const cnt=()=>{const p=flip.getCurrentPageIndex()+1;document.getElementById("zcount").textContent=`${p} / ${n}`;
-      document.getElementById("zprev").disabled=p<=1;document.getElementById("znext").disabled=p>=n};
-    flip.on("flip",cnt);flip.on("changeOrientation",cnt);cnt();
-    document.getElementById("zprev").onclick=()=>flip.flipPrev();
-    document.getElementById("znext").onclick=()=>flip.flipNext();
-    document.getElementById("zfs").onclick=()=>{
-      if(document.fullscreenElement)document.exitFullscreen();
-      else if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});
-    };
-    box.onkeydown=e=>{if(e.key==="ArrowLeft")flip.flipPrev();if(e.key==="ArrowRight")flip.flipNext()};
-    box.tabIndex=0;
+    zine={imgs,ratio,n,src};
+    montar(box,0);
   }catch(err){
     box.innerHTML=`<div class="zload">No se pudo abrir el visor<br><br><a class="btn" href="${esc(src)}" target="_blank" rel="noopener">Abrir el fanzine (PDF)</a></div>`;
   }
 }
-document.addEventListener("fullscreenchange",()=>{const z=document.getElementById("zine");if(z)z.classList.toggle("fs",document.fullscreenElement===z);if(flip)setTimeout(()=>flip.update&&flip.update(),150)});
+document.addEventListener("fullscreenchange",()=>{
+  const z=document.getElementById("zine");if(!z||!zine)return;
+  z.classList.toggle("fs",document.fullscreenElement===z);
+  const p=flip?flip.getCurrentPageIndex():0;
+  setTimeout(()=>montar(z,p),120);
+});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{const z=document.getElementById("zine");if(z&&zine&&flip)montar(z,flip.getCurrentPageIndex())},300)});
 document.addEventListener("keydown",e=>{if(!flip||!document.getElementById("zine")||/input|textarea/i.test(e.target.tagName))return;if(e.key==="ArrowLeft")flip.flipPrev();if(e.key==="ArrowRight")flip.flipNext()});
 
 function showFicha(){
