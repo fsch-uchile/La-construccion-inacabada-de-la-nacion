@@ -90,6 +90,10 @@ html{scroll-padding-top:110px;scroll-behavior:smooth}
 .fgrid.wide .ftext>*{grid-column:1}
 .fgrid.wide .ftext>.meta{grid-column:2;grid-row:1 / span 5;margin-top:0}
 @media(max-width:860px){.fgrid.wide .ftext{display:block}}
+.pod{background:#111;color:#ece7dc;border:4px solid #111;padding:24px 22px 20px;display:grid;gap:18px}
+.podhead{display:grid;gap:6px}.podhead .mono{color:#4d68ff}.podhead b{font:400 clamp(18px,2.2vw,24px)/1.1 "Archivo Black",sans-serif;text-transform:uppercase}
+.podwave{display:flex;gap:3px;align-items:center;height:90px}.podwave span{flex:1;background:#1f3ff0}
+.pod audio{width:100%;height:48px;color-scheme:dark}
 .zine{background:#111;border:4px solid #111;padding:22px 12px 12px;position:relative}
 .zine.fs{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;border:0;width:100vw;height:100vh}
 .flip{margin:0 auto}
@@ -250,6 +254,12 @@ function embed(o){
     return `<div class="embed"><iframe style="height:232px" src="https://open.spotify.com/embed/${m[1]}/${m[2]}" title="${esc(o.titulo)}" allow="encrypted-media" loading="lazy"></iframe></div>`;
   if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))
     return `<div class="embed"><iframe class="rpdf" src="https://drive.google.com/file/d/${m[1]}/preview" title="${esc(o.titulo)}" allow="fullscreen" loading="lazy"></iframe></div>`;
+  if(/\.(mp3|m4a|wav|ogg)($|\?)/i.test(u)){
+    const barras=Array.from({length:56},(_,i)=>`<span style="height:${16+Math.abs(Math.sin(i*1.3)+Math.sin(i*.47))*40}%"></span>`).join("");
+    return `<div class="pod"><div class="podhead"><span class="mono">Podcast${o.extension?" · "+esc(o.extension):""}</span><b>${esc(o.titulo)}</b></div>
+      <div class="podwave" aria-hidden="true">${barras}</div>
+      <audio controls preload="metadata" src="${esc(pdfUrl(u))}"></audio></div>`;
+  }
   if(/\.pdf($|\?)/i.test(u))
     return `<div class="zine" id="zine" data-src="${esc(pdfUrl(u))}"><div class="zload">Cargando fanzine<b><i id="zbarra"></i></b></div></div>`;
   return `<div class="embed"><div class="pending"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Abrir la obra</a></div></div>`;
